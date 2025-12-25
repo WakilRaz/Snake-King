@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <title>SNAKE KING - Ultimate Battle Arena</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Exo+2:wght@300;600&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <canvas id="bg-canvas"></canvas>
+    <div class="scanlines"></div>
+
+    <div id="app">
+
+        <!-- AUTH SCREEN -->
+        <div id="auth-screen" class="screen visible" style="z-index: 9999; background: rgba(0,0,0,0.9);">
+            <div class="glass-panel auth-panel">
+                <h1 class="glitch" data-text="SNAKE KING"
+                    style="font-family:'Orbitron'; font-size: 3rem; margin-bottom: 0.5rem; color: #fff;">SNAKE KING</h1>
+                <p
+                    style="color:var(--text-dim); margin-bottom: 2rem; font-family:'Exo 2'; letter-spacing: 2px; color: #aaa;">
+                    IDENTIFY YOURSELF</p>
+
+                <input type="text" id="auth-username" placeholder="USERNAME" maxlength="12" class="glass-input">
+                <input type="password" id="auth-password" placeholder="PASSWORD" class="glass-input">
+
+                <button class="btn btn-primary" onclick="attemptLogin()"
+                    style="width: 100%; padding: 15px; font-size: 1.2rem; margin-top: 10px; background:var(--primary); color:black;">ENTER
+                    ARENA</button>
+
+                <p id="auth-msg" style="color: #ff3333; margin-top: 1rem; min-height: 1.2em; font-family:'Exo 2';"></p>
+                <p style="font-size: 0.8rem; color: #666; margin-top: 2rem; font-family:'Exo 2';">
+                    New Username = Auto Register<br>Existing Username = Login
+                </p>
+            </div>
+        </div>
+
+        <!-- AVATAR SELECTION SCREEN -->
+        <div id="avatar-screen" class="screen" style="z-index: 9998; background: rgba(0,0,0,0.95);">
+            <div class="glass-panel" style="text-align:center; max-width:600px;">
+                <h2 style="font-family:'Orbitron'; color:var(--primary); margin-bottom:10px;">CHOOSE YOUR AVATAR</h2>
+                <p style="color:#aaa; margin-bottom:30px;">Select your identity on the grid.</p>
+
+                <div class="avatar-grid" id="avatar-grid">
+                    <!-- JS will populate -->
+                </div>
+
+                <button class="btn btn-gold" onclick="confirmAvatar()" style="margin-top:30px; width:100%;">CONFIRM
+                    SELECTION</button>
+            </div>
+        </div>
+
+        <!-- DASHBOARD -->
+        <div id="landing-screen" class="screen">
+            <div class="logo-container">
+                <h1 class="hero-title">SNAKE <span>KING</span></h1>
+                <div class="hero-subtitle">MULTIPLAYER IO ARENA</div>
+
+                <div style="margin-top:20px; margin-bottom:20px;">
+                    <div id="user-profile"
+                        style="display:none; color: white; background: rgba(0,255,163,0.1); padding: 10px 20px; border-radius: 8px; border: 1px solid var(--primary); font-family: 'Exo 2';">
+                        <span id="profile-name"
+                            style="font-weight:bold; color:var(--gold); font-size: 1.2rem;">PLAYER</span>
+                        <div style="font-size: 0.9rem; color: #ccc; margin-top: 5px;">
+                            High Score: <span id="profile-score" style="color:white">0</span> &bull;
+                            Wins: <span id="profile-wins" style="color:white">0</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="dashboard-grid">
+                <!-- SOLO -->
+                <div class="card wide"
+                    style="border-left: 3px solid var(--primary); grid-column: span 2; background: rgba(0,255,163,0.1);">
+                    <div style="flex:1;">
+                        <h3 style="color:var(--primary);">SOLO CHALLENGE</h3>
+                        <p style="margin:0; color:white;">Play Alone. Beat your High Score.</p>
+                    </div>
+                    <div>
+                        <button class="btn" style="background:var(--primary); color:black; padding:15px 40px;"
+                            onclick="startSolo()">PLAY SOLO</button>
+                    </div>
+                </div>
+
+                <!-- 1v1 -->
+                <div class="card" style="border-top: 3px solid var(--gold);">
+                    <div>
+                        <h3 style="color:var(--gold);">1v1 DUEL</h3>
+                        <p>Challenge a stranger. Winner takes all.</p>
+                    </div>
+                    <button class="btn btn-gold btn-play" onclick="joinQueue('1v1')">FIND MATCH</button>
+                </div>
+
+                <!-- FFA -->
+                <div class="card" style="border-top: 3px solid var(--accent);">
+                    <div>
+                        <h3 style="color:var(--accent);">FFA RUMBLE</h3>
+                        <p>Total chaos. 5 Players. Be the last one standing.</p>
+                    </div>
+                    <button class="btn btn-pink btn-play" onclick="joinQueue('ffa')">PLAY NOW</button>
+                </div>
+
+                <!-- 2v2 -->
+                <div class="card" style="border-top: 3px solid var(--secondary);">
+                    <div>
+                        <h3 style="color:var(--secondary);">2v2 TEAMS</h3>
+                        <p>Red vs Blue. Work together to trap enemies.</p>
+                    </div>
+                    <button class="btn btn-blue btn-play" onclick="joinQueue('2v2')">JOIN QUEUE</button>
+                </div>
+
+                <!-- ROOM -->
+                <div class="card" style="border-top: 3px solid var(--primary);">
+                    <div>
+                        <h3 style="color:var(--primary);">PRIVATE ROOM</h3>
+                        <p>Host a game for friends.</p>
+                    </div>
+                    <button class="btn btn-play" onclick="createRoom()">CREATE</button>
+                </div>
+
+                <!-- JOIN -->
+                <div class="card wide" style="border-left: 3px solid white;">
+                    <div style="flex:1;">
+                        <h3>HAVE A CODE?</h3>
+                        <p style="margin:0;">Join a private lobby instantly.</p>
+                    </div>
+                    <div>
+                        <input type="text" id="room-code-input" class="input-code" placeholder="CODE" maxlength="4">
+                        <button class="btn" onclick="joinRoom()">JOIN</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- LOBBY -->
+        <div id="lobby-screen" class="screen">
+            <div class="lobby-panel">
+                <h2 style="font-family:'Orbitron'; color:white;">LOBBY</h2>
+                <div id="room-id-display" class="lobby-code">????</div>
+                <div id="player-count" style="font-size:1.5rem; color:#aaa; margin-bottom:20px;">WAITING...</div>
+                <div id="status-msg" style="color:var(--primary); font-style:italic;">Searching for players...</div>
+                <br>
+                <button id="start-btn" class="btn btn-gold btn-play" onclick="startGame()"
+                    style="display:none; width:auto; padding: 15px 40px;">START MATCH</button>
+                <br><br>
+                <button onclick="leaveQueue()"
+                    style="background:none; border:none; color:#666; cursor:pointer;">LEAVE</button>
+            </div>
+        </div>
+
+        <!-- CUSTOM LOBBY (Advanced) -->
+        <div id="custom-lobby-screen" class="screen">
+            <div class="lobby-panel" style="max-width: 900px; width: 900px;">
+                <div class="lobby-header">
+                    <div>
+                        <span style="color:#aaa; font-size:0.8rem;">ROOM CODE</span><br>
+                        <span id="custom-room-code" style="color:var(--gold); font-size:2rem;">????</span>
+                    </div>
+                    <div>
+                        <span style="color:#aaa; font-size:0.8rem;">PLAYERS</span><br>
+                        <span id="custom-player-count" style="color:white; font-size:1.5rem;">0/10</span>
+                    </div>
+                </div>
+
+                <div class="custom-lobby-grid">
+                    <!-- LEFT: PLAYERS / TEAMS -->
+                    <div class="lobby-section">
+                        <!-- Standard List (FFA) -->
+                        <div id="custom-player-list-ffa" class="player-list">
+                            <!-- Populated by JS -->
+                        </div>
+
+                        <!-- Team Lists (2v2) -->
+                        <div id="custom-team-container" class="team-container" style="display:none;">
+                            <div class="team-box red">
+                                <div class="team-header">
+                                    <span style="color:#ff3333">RED TEAM</span>
+                                    <button class="join-team-btn" onclick="switchTeam('red')">JOIN</button>
+                                </div>
+                                <div id="team-list-red"></div>
+                            </div>
+                            <div class="team-box blue">
+                                <div class="team-header">
+                                    <span style="color:#3333ff">BLUE TEAM</span>
+                                    <button class="join-team-btn" onclick="switchTeam('blue')">JOIN</button>
+                                </div>
+                                <div id="team-list-blue"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- RIGHT: SETTINGS -->
+                    <div class="lobby-section">
+                        <div class="lobby-header" style="font-size:1.2rem; margin-top:0;">GAME SETTINGS</div>
+
+                        <!-- Mode Selector -->
+                        <div class="setting-row">
+                            <label class="setting-label">GAME MODE</label>
+                            <select id="setting-mode" class="setting-input" onchange="updateRoomSettings()" disabled>
+                                <option value="ffa">FFA (Free For All)</option>
+                                <option value="2v2">2v2 TEAM BATTLE</option>
+                            </select>
+                        </div>
+
+                        <!-- Time Limit -->
+                        <div class="setting-row">
+                            <label class="setting-label">TIME LIMIT: <span id="time-display"
+                                    style="color:white">3m</span></label>
+                            <input type="range" id="setting-time" class="setting-slider" min="3" max="10" step="1"
+                                value="3" oninput="updateRoomTimeLocal()" onchange="updateRoomSettings()" disabled>
+                        </div>
+
+                        <!-- Info -->
+                        <div style="margin-top:auto;">
+                            <div id="host-controls" style="display:none;">
+                                <button onclick="startGame()" class="btn btn-gold btn-play">START MATCH</button>
+                            </div>
+                            <div id="waiting-msg" style="color:#666; font-style:italic; margin-top:20px;">
+                                Waiting for host to start...
+                            </div>
+                            <button onclick="leaveRoom()"
+                                style="margin-top:15px; background:none; border:none; color:#444; cursor:pointer;">LEAVE
+                                ROOM</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- GAME -->
+        <div id="game-screen" class="screen"
+            style="flex-direction: row; align-items: center; justify-content: center; gap: 20px;">
+
+            <!-- GAMEPLAY AREA -->
+            <div
+                style="position: relative; width: 800px; height: 600px; box-shadow: 0 0 50px rgba(0,0,0,0.5); border: 2px solid #333; background: #000;">
+                <canvas id="game-canvas" width="800" height="600"></canvas>
+            </div>
+
+            <!-- MOBILE CONTROLS (Overlay) -->
+            <div id="mobile-controls" style="display:none;">
+                <div class="d-pad">
+                    <button class="d-btn up" ontouchstart="handleTouch('up', event)"
+                        ontouchend="stopTouch(event)">▲</button>
+                    <div class="d-row">
+                        <button class="d-btn left" ontouchstart="handleTouch('left', event)"
+                            ontouchend="stopTouch(event)">◀</button>
+                        <button class="d-btn right" ontouchstart="handleTouch('right', event)"
+                            ontouchend="stopTouch(event)">▶</button>
+                    </div>
+                    <button class="d-btn down" ontouchstart="handleTouch('down', event)"
+                        ontouchend="stopTouch(event)">▼</button>
+                </div>
+
+                <div class="action-btns">
+                    <button class="a-btn" ontouchstart="handleAction(event)"
+                        style="background:var(--accent);">⚡</button>
+                </div>
+            </div>
+
+            <!-- FULLSCREEN TOGGLE (MOBILE) -->
+            <button id="btn-fullscreen" onclick="toggleFullscreen()" style="
+                display:none; 
+                position:fixed; 
+                top:20px; 
+                right:20px; 
+                z-index:1001; 
+                background:rgba(0,0,0,0.5); 
+                border:1px solid white; 
+                color:white; 
+                width:40px; 
+                height:40px; 
+                border-radius:50%; 
+                font-size:1.5rem; 
+                justify-content:center; 
+                align-items:center;
+                backdrop-filter: blur(5px);
+            ">⛶</button>
+
+            <!-- SIDEBAR UI -->
+            <div id="sidebar-ui"
+                style="display: flex; flex-direction: column; gap: 20px; width: 220px; height: 600px; justify-content: flex-start; text-align:center;">
+
+                <!-- SCORE -->
+                <div
+                    style="background: rgba(0,255,163,0.05); padding: 20px; border-radius: 12px; border: 1px solid rgba(0,255,163,0.2);">
+                    <div
+                        style="font-size:0.8rem; color:#aaa; font-family:'Exo 2'; letter-spacing: 2px; margin-bottom: 5px;">
+                        CURRENT SCORE</div>
+                    <div id="hud-score"
+                        style="font-size:3.5rem; color:#00ffa3; font-family:'Orbitron'; line-height: 1;">0</div>
+                </div>
+
+                <!-- CONTROLS -->
+                <div style="display: flex; gap: 10px; justify-content: center;">
+                    <button id="btn-pause" onclick="togglePause()" class="btn"
+                        style="flex:1; padding:12px; background:#ff9900; border:2px solid #ffcc00; color:black; font-weight:bold; font-size: 0.9rem;">
+                        ⏸ PAUSE</button>
+                    <button onclick="exitToMenu()" class="btn"
+                        style="flex:1; padding:12px; background:rgba(255,0,85,0.1); border:1px solid #ff0055; color:#ff0055; font-size: 0.8rem;">✕
+                        EXIT</button>
+                </div>
+
+                <div style="height: 1px; background: #333; margin: 10px 0;"></div>
+
+                <!-- TIMER & LIVES (For 1v1) -->
+                <div id="hud-1v1" style="display:none; flex-direction: column; gap: 10px; width: 100%;">
+                    <div id="hud-timer-container"
+                        style="background: rgba(255, 200, 0, 0.1); padding: 10px; border-radius: 8px; border: 1px solid rgba(255, 200, 0, 0.3);">
+                        <div class="hud-label" style="text-align: center; margin-bottom: 5px;">TIME REMAINING</div>
+                        <div id="hud-timer" style="font-family: 'Orbitron'; font-size: 1.5rem; color: #ffcc00;">03:00
+                        </div>
+                    </div>
+                    <div
+                        style="background: linear-gradient(135deg, rgba(255, 30, 30, 0.25), rgba(255, 80, 80, 0.15)); padding: 18px; border-radius: 12px; border: 3px solid #ff3333; box-shadow: 0 0 30px rgba(255, 50, 50, 0.5), inset 0 0 20px rgba(255, 50, 50, 0.1);">
+                        <div class="hud-label"
+                            style="text-align: center; margin-bottom: 10px; color: #ffaaaa; font-weight: bold; letter-spacing: 2px; text-transform: uppercase;">
+                            LIVES</div>
+                        <div id="hud-lives"
+                            style="font-family: 'Orbitron'; font-size: 3rem; color: #ff0000; text-align: center; filter: drop-shadow(0 0 15px #ff3333); font-weight: bold;">
+                            ❤️❤️❤️
+                        </div>
+                    </div>
+                    <div style="height: 1px; background: #333; margin: 5px 0;"></div>
+                </div>
+
+                <!-- INVENTORY / POWER-UPS -->
+                <div id="inventory-container">
+                    <div class="hud-label">POWER-UPS</div>
+                    <div class="slots">
+                        <div class="inv-slot" id="slot-0">
+                            <div class="key-hint">1</div>
+                            <div class="icon"></div>
+                        </div>
+                        <div class="inv-slot" id="slot-1">
+                            <div class="key-hint">2</div>
+                            <div class="icon"></div>
+                        </div>
+                        <div class="inv-slot" id="slot-2">
+                            <div class="key-hint">3</div>
+                            <div class="icon"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- LEADERBOARD -->
+                <div id="leaderboard" style="
+                    background: rgba(0,0,0,0.4);
+                    padding: 15px;
+                    border-radius: 10px;
+                    border: 1px solid #333;
+                    max-height: 250px;
+                    overflow-y: auto;
+                "></div>
+
+                <!-- PLAYER DETAILS REMOVED - MOVED TO LEADERBOARD -->
+                <div style="flex-grow: 1;"></div>
+
+            </div>
+        </div>
+
+    </div>
+    </div>
+
+    <!-- SOLO MODE SELECTION -->
+    <div id="solo-mode-modal" class="screen"
+        style="background: rgba(0,0,0,0.95); z-index:200; flex-direction:column; align-items:center; justify-content:center;">
+        <h1
+            style="font-family:'Orbitron'; font-size:3rem; color:#00ffa3; text-shadow:0 0 20px #00ffa3; margin-bottom:50px;">
+            SELECT ARENA</h1>
+        <div style="display:flex; gap:30px; justify-content:center; flex-wrap:wrap;">
+            <div onclick="selectSoloMode('open')" class="mode-card" style="
+                    background: linear-gradient(135deg, #111, #222);
+                    border: 2px solid #00ffa3;
+                    padding: 30px;
+                    width: 200px;
+                    cursor: pointer;
+                    transition: 0.3s;
+                    border-radius: 10px;
+                    text-align: center;
+                ">
+                <h2 style="color:#00ffa3; margin-bottom:10px; font-family:'Orbitron'">OPEN</h2>
+                <p style="color:#ccc; font-size:0.9rem; font-family:'Exo 2'">Classic Mode.<br>Wrap around walls.</p>
+            </div>
+
+            <div onclick="selectSoloMode('closed')" class="mode-card" style="
+                    background: linear-gradient(135deg, #111, #222);
+                    border: 2px solid #ff0055;
+                    padding: 30px;
+                    width: 200px;
+                    cursor: pointer;
+                    transition: 0.3s;
+                    border-radius: 10px;
+                    text-align: center;
+                ">
+                <h2 style="color:#ff0055; margin-bottom:10px; font-family:'Orbitron'">CLOSED</h2>
+                <p style="color:#ccc; font-size:0.9rem; font-family:'Exo 2'">Hard Mode.<br>Walls are lethal.</p>
+            </div>
+
+            <div onclick="selectSoloMode('random')" class="mode-card" style="
+                    background: linear-gradient(135deg, #111, #222);
+                    border: 2px solid #cc00ff;
+                    padding: 30px;
+                    width: 200px;
+                    cursor: pointer;
+                    transition: 0.3s;
+                    border-radius: 10px;
+                    text-align: center;
+                ">
+                <h2 style="color:#cc00ff; margin-bottom:10px; font-family:'Orbitron'">RANDOM</h2>
+                <p style="color:#ccc; font-size:0.9rem; font-family:'Exo 2'">Chaos Mode.<br>Random re-entry.</p>
+            </div>
+        </div>
+        <button onclick="showScreen('landing')" style="
+                margin-top:50px; 
+                background:transparent; 
+                border:1px solid #666; 
+                color:#888; 
+                padding:10px 30px; 
+                font-family:'Orbitron'; 
+                cursor:pointer;
+                transition:0.3s;
+            " onmouseover="this.style.borderColor='#fff'; this.style.color='#fff'"
+            onmouseout="this.style.borderColor='#666'; this.style.color='#888'">CANCEL</button>
+    </div>
+
+    <!-- MULTIPLAYER (1v1) MODE SELECTION -->
+    <div id="multiplayer-mode-modal" class="screen"
+        style="background: rgba(0,0,0,0.95); z-index:200; flex-direction:column; align-items:center; justify-content:center;">
+        <h1
+            style="font-family:'Orbitron'; font-size:3rem; color:#ffcc00; text-shadow:0 0 20px #ffcc00; margin-bottom:50px;">
+            SELECT 1v1 ARENA</h1>
+        <div style="display:flex; gap:30px; justify-content:center; flex-wrap:wrap;">
+            <div onclick="join1v1Queue('open')" class="mode-card" style="
+                    background: linear-gradient(135deg, #111, #222);
+                    border: 2px solid #00ffa3;
+                    padding: 30px;
+                    width: 200px;
+                    cursor: pointer;
+                    transition: 0.3s;
+                    border-radius: 10px;
+                    text-align: center;
+                ">
+                <h2 style="color:#00ffa3; margin-bottom:10px; font-family:'Orbitron'">OPEN</h2>
+                <p style="color:#ccc; font-size:0.9rem; font-family:'Exo 2'">Classic Mode.<br>Wrap around walls.</p>
+            </div>
+
+            <div onclick="join1v1Queue('closed')" class="mode-card" style="
+                    background: linear-gradient(135deg, #111, #222);
+                    border: 2px solid #ff0055;
+                    padding: 30px;
+                    width: 200px;
+                    cursor: pointer;
+                    transition: 0.3s;
+                    border-radius: 10px;
+                    text-align: center;
+                ">
+                <h2 style="color:#ff0055; margin-bottom:10px; font-family:'Orbitron'">CLOSED</h2>
+                <p style="color:#ccc; font-size:0.9rem; font-family:'Exo 2'">Hard Mode.<br>Walls are lethal.</p>
+            </div>
+
+            <div onclick="join1v1Queue('random')" class="mode-card" style="
+                    background: linear-gradient(135deg, #111, #222);
+                    border: 2px solid #cc00ff;
+                    padding: 30px;
+                    width: 200px;
+                    cursor: pointer;
+                    transition: 0.3s;
+                    border-radius: 10px;
+                    text-align: center;
+                ">
+                <h2 style="color:#cc00ff; margin-bottom:10px; font-family:'Orbitron'">RANDOM</h2>
+                <p style="color:#ccc; font-size:0.9rem; font-family:'Exo 2'">Chaos Mode.<br>Random re-entry.</p>
+            </div>
+        </div>
+        <button onclick="showScreen('landing')" style="
+                margin-top:50px; 
+                background:transparent; 
+                border:1px solid #666; 
+                color:#888; 
+                padding:10px 30px; 
+                font-family:'Orbitron'; 
+                cursor:pointer;
+                transition:0.3s;
+            " onmouseover="this.style.borderColor='#fff'; this.style.color='#fff'"
+            onmouseout="this.style.borderColor='#666'; this.style.color='#888'">CANCEL</button>
+    </div>
+
+    <!-- TEAM (2v2) MODE SELECTION -->
+    <div id="team-mode-modal" class="screen"
+        style="background: rgba(0,0,0,0.95); z-index:200; flex-direction:column; align-items:center; justify-content:center;">
+        <h1
+            style="font-family:'Orbitron'; font-size:3rem; color:#0044cc; text-shadow:0 0 20px #0044cc; margin-bottom:50px;">
+            SELECT 2v2 ARENA</h1>
+        <div style="display:flex; gap:30px; justify-content:center; flex-wrap:wrap;">
+            <div onclick="join2v2Queue('open')" class="mode-card" style="
+                    background: linear-gradient(135deg, #111, #222);
+                    border: 2px solid #00ffa3;
+                    padding: 30px;
+                    width: 200px;
+                    cursor: pointer;
+                    transition: 0.3s;
+                    border-radius: 10px;
+                    text-align: center;
+                ">
+                <h2 style="color:#00ffa3; margin-bottom:10px; font-family:'Orbitron'">OPEN</h2>
+                <p style="color:#ccc; font-size:0.9rem; font-family:'Exo 2'">Classic Mode.<br>Wrap around walls.</p>
+            </div>
+
+            <div onclick="join2v2Queue('closed')" class="mode-card" style="
+                    background: linear-gradient(135deg, #111, #222);
+                    border: 2px solid #ff0055;
+                    padding: 30px;
+                    width: 200px;
+                    cursor: pointer;
+                    transition: 0.3s;
+                    border-radius: 10px;
+                    text-align: center;
+                ">
+                <h2 style="color:#ff0055; margin-bottom:10px; font-family:'Orbitron'">CLOSED</h2>
+                <p style="color:#ccc; font-size:0.9rem; font-family:'Exo 2'">Hard Mode.<br>Walls are lethal.</p>
+            </div>
+
+            <div onclick="join2v2Queue('random')" class="mode-card" style="
+                    background: linear-gradient(135deg, #111, #222);
+                    border: 2px solid #cc00ff;
+                    padding: 30px;
+                    width: 200px;
+                    cursor: pointer;
+                    transition: 0.3s;
+                    border-radius: 10px;
+                    text-align: center;
+                ">
+                <h2 style="color:#cc00ff; margin-bottom:10px; font-family:'Orbitron'">RANDOM</h2>
+                <p style="color:#ccc; font-size:0.9rem; font-family:'Exo 2'">Chaos Mode.<br>Random re-entry.</p>
+            </div>
+        </div>
+        <button onclick="showScreen('landing')" style="
+                margin-top:50px; 
+                background:transparent; 
+                border:1px solid #666; 
+                color:#888; 
+                padding:10px 30px; 
+                font-family:'Orbitron'; 
+                cursor:pointer;
+                transition:0.3s;
+            " onmouseover="this.style.borderColor='#fff'; this.style.color='#fff'"
+            onmouseout="this.style.borderColor='#666'; this.style.color='#888'">CANCEL</button>
+    </div>
+
+    <!-- FFA MODE SELECTION (Missing) -->
+    <div id="ffa-mode-modal" class="screen"
+        style="background: rgba(0,0,0,0.95); z-index:200; flex-direction:column; align-items:center; justify-content:center;">
+        <h1
+            style="font-family:'Orbitron'; font-size:3rem; color:var(--accent); text-shadow:0 0 20px var(--accent); margin-bottom:50px;">
+            SELECT FFA ARENA</h1>
+
+        <div style="display:flex; gap:30px; justify-content:center; flex-wrap:wrap;">
+            <div onclick="joinFFAQueue('open')" class="mode-card" style="
+                    background: linear-gradient(135deg, #111, #222);
+                    border: 2px solid #00ffa3;
+                    padding: 30px;
+                    width: 200px;
+                    cursor: pointer;
+                    transition: 0.3s;
+                    border-radius: 10px;
+                    text-align: center;
+                ">
+                <h2 style="color:#00ffa3; margin-bottom:10px; font-family:'Orbitron'">OPEN</h2>
+                <p style="color:#ccc; font-size:0.9rem; font-family:'Exo 2'">Classic.<br>Wrap around edges.</p>
+            </div>
+
+            <div onclick="joinFFAQueue('random')" class="mode-card" style="
+                    background: linear-gradient(135deg, #111, #222);
+                    border: 2px solid #cc00ff;
+                    padding: 30px;
+                    width: 200px;
+                    cursor: pointer;
+                    transition: 0.3s;
+                    border-radius: 10px;
+                    text-align: center;
+                ">
+                <h2 style="color:#cc00ff; margin-bottom:10px; font-family:'Orbitron'">RANDOM</h2>
+                <p style="color:#ccc; font-size:0.9rem; font-family:'Exo 2'">Chaos Mode.<br>Random re-entry.</p>
+            </div>
+
+            <div onclick="joinFFAQueue('closed')" class="mode-card" style="
+                    background: linear-gradient(135deg, #111, #222);
+                    border: 2px solid #ff0055;
+                    padding: 30px;
+                    width: 200px;
+                    cursor: pointer;
+                    transition: 0.3s;
+                    border-radius: 10px;
+                    text-align: center;
+                ">
+                <h2 style="color:#ff0055; margin-bottom:10px; font-family:'Orbitron'">CLOSED</h2>
+                <p style="color:#ccc; font-size:0.9rem; font-family:'Exo 2'">Hard Mode.<br>Walls are lethal.</p>
+            </div>
+        </div>
+        <button onclick="showScreen('landing')" style="
+                margin-top:50px; 
+                background:transparent; 
+                border:1px solid #666; 
+                color:#888; 
+                padding:10px 30px; 
+                font-family:'Orbitron'; 
+                cursor:pointer;
+                transition:0.3s;
+            " onmouseover="this.style.borderColor='#fff'; this.style.color='#fff'"
+            onmouseout="this.style.borderColor='#666'; this.style.color='#888'">CANCEL</button>
+    </div>
+
+    </div>
+
+    <!-- GAME OVER MODAL -->
+    <div id="game-over-modal" class="screen" style="z-index: 300; background: rgba(0,0,0,0.9);">
+        <div class="glass-panel game-over-panel">
+
+            <div id="result-icon-container">
+                <div id="result-icon">🏆</div>
+            </div>
+
+            <h1 id="result-title">VICTORY</h1>
+            <div id="result-reason">You dominated the arena!</div>
+
+            <div class="score-display">
+                <div class="label">FINAL SCORE</div>
+                <div id="final-score" class="value">0</div>
+            </div>
+
+            <div class="button-group">
+                <button class="btn btn-gold" onclick="playAgain()">🔄 REPLAY</button>
+                <button class="btn" onclick="backToMenu()">🏠 MENU</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="game.js"></script>
+</body>
+
+</html>

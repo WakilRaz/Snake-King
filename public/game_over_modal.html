@@ -1,0 +1,38 @@
+<!-- GAME OVER MODAL -->
+<div id="game-over-modal" class="screen" style="background: rgba(0,0,0,0.95); z-index: 300;">
+    <div
+        style="text-align: center; max-width: 600px; padding: 60px; background: linear-gradient(135deg, #1a1a1a, #0a0a0a); border-radius: 20px; border: 3px solid var(--primary); box-shadow: 0 0 50px rgba(0,255,163,0.3);">
+
+        <!-- Result Icon -->
+        <div id="result-icon" style="font-size: 120px; margin-bottom: 20px;">🏆</div>
+
+        <!-- Result Title -->
+        <h1 id="result-title"
+            style="font-family:'Orbitron'; font-size: 4rem; margin: 20px 0; text-shadow: 0 0 30px currentColor;">
+            VICTORY!</h1>
+
+        <!-- Result Reason -->
+        <div id="result-reason" style="font-family:'Exo 2'; font-size: 1.3rem; color: #aaa; margin-bottom: 30px;">You
+            dominated the arena!</div>
+
+        <!-- Final Score -->
+        <div style="display: flex; justify-content: center; gap: 40px; margin: 40px 0;">
+            <div
+                style="background: rgba(0,255,163,0.1); padding: 20px 40px; border-radius: 10px; border: 2px solid var(--primary);">
+                <div style="font-size: 0.9rem; color: #888; margin-bottom: 5px;">YOUR SCORE</div>
+                <div id="final-score" style="font-family: 'Orbitron'; font-size: 3rem; color: var(--primary);">150</div>
+            </div>
+        </div>
+
+        <!-- Buttons -->
+        <div style="display: flex; gap: 20px; justify-content: center; margin-top: 40px;">
+            <button class="btn btn-gold" onclick="playAgain()" style="padding: 15px 40px; font-size: 1.2rem;">
+                PLAY AGAIN
+            </button>
+            <button class="btn" onclick="backToMenu()"
+                style="padding: 15px 40px; font-size: 1.2rem; background: rgba(255,255,255,0.1);">
+                MAIN MENU
+            </button>
+        </div>
+    </div>
+</div>

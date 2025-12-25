@@ -1,0 +1,41 @@
+# MongoDB Atlas Setup Guide 🍃
+
+To make your game database **online and persistent**, follow these steps to get your **Connection String**.
+
+## Step 1: Create Account
+1.  Go to **[MongoDB Atlas](https://www.mongodb.com/cloud/atlas/register)**.
+2.  Sign up (Google Sign-in is easiest).
+
+## Step 2: Create a Cluster
+1.  After logging in, click **+ Create**.
+2.  Select the **M0 FREE** tier (it's the first option).
+3.  Name it "SnakeCluster" (or leave default).
+4.  Click **Create Deployment**.
+
+## Step 3: Create a Database User
+1.  It will ask you to set up a "Username and Password".
+2.  **Username**: `admin`
+3.  **Password**: `password123` (or something you remember).
+4.  Click **Create Database User**.
+
+## Step 4: Network Access (Important!)
+1.  It will ask "Where would you like to connect from?".
+2.  Choose **"Allow Access from Anywhere"** (0.0.0.0/0).
+    *   *Why?* Because Render (your hosting) changes IP addresses frequently.
+3.  Click **Add IP Address**.
+
+## Step 5: Get the Connection String 🔑
+1.  Go to your **Database** dashboard.
+2.  Click the **Connect** button (near your Cluster name).
+3.  Click **Drivers**.
+4.  You will see a string like this:
+    `mongodb+srv://admin:<db_password>@cluster0.abcd.mongodb.net/?retryWrites=true&w=majority`
+5.  **Copy this string.**
+6.  **Paste it in the chat here.**
+
+---
+**What I will do next:**
+Once you give me that string, I will:
+1.  Install `mongoose` (MongoDB library).
+2.  Write the server code to connect to it.
+3.  Build the Logic using this real online database.
